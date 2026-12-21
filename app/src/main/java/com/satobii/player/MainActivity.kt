@@ -423,6 +423,14 @@ private fun AstraApp() {
     var pendingSystemDeleteItems by remember { mutableStateOf<List<VideoEntry>>(emptyList()) }
     val appScope = rememberCoroutineScope()
 
+    val player = remember {
+        ExoPlayer.Builder(context).build().apply {
+            repeatMode = Player.REPEAT_MODE_ONE
+            playWhenReady = true
+        }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+
     val removeUrisFromActiveQueues: (Set<Uri>) -> Unit = { removed ->
         if (removed.isNotEmpty()) {
             allVideos = allVideos.filter { it.uri !in removed }
@@ -542,7 +550,7 @@ private fun AstraApp() {
                         showAllFilesDialog = true
                     }
                 } else if (res.movedUris.isNotEmpty()) {
-                    Toast.makeText(context, "Moved ${res.movedUris.size} item(s) to "$targetName"", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Moved ${res.movedUris.size} item(s) to \"$targetName\"", Toast.LENGTH_SHORT).show()
                     refreshToken++
                 } else if (res.failedCount > 0) {
                     if (!hasAllFilesAccess(context)) {
@@ -580,13 +588,6 @@ private fun AstraApp() {
         saveSortSettings(context, sortMode, ascending)
     }
 
-    val player = remember {
-        ExoPlayer.Builder(context).build().apply {
-            repeatMode = Player.REPEAT_MODE_ONE
-            playWhenReady = true
-        }
-    }
-    DisposableEffect(player) { onDispose { player.release() } }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -1025,7 +1026,7 @@ private fun AstraApp() {
                                         val deleted = deleteEmptyAlbumFolder(context, matchedAlbum.folderPath)
                                         if (deleted) {
                                             updateGroups(groups.map { g -> g.copy(albumIds = g.albumIds.filter { it != albumId }) })
-                                            Toast.makeText(context, "Deleted empty album "${matchedAlbum.name}"", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Deleted empty album \"${matchedAlbum.name}\"", Toast.LENGTH_SHORT).show()
                                             refreshToken++
                                         } else {
                                             Toast.makeText(context, "Folder not empty or could not be deleted", Toast.LENGTH_SHORT).show()
@@ -1131,7 +1132,7 @@ private fun AstraApp() {
                     text = {
                         Text(
                             if (deleteList.size == 1) {
-                                ""${deleteList.first().name}" will be permanently deleted from your device."
+                                "\"${deleteList.first().name}\" will be permanently deleted from your device."
                             } else {
                                 "${deleteList.size} selected items will be permanently deleted from your device."
                             },
